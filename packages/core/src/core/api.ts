@@ -1,4 +1,3 @@
-import { AxiosError, AxiosResponse } from 'axios';
 import type { EtecsaClientContext } from '../client.ts';
 
 /**
@@ -18,10 +17,26 @@ export class EtecsaApiError extends Error {
 }
 
 /**
+ * El sitio usa estados 2xx con significado de error:
+ * 203 (credenciales inválidas), 204 (no encontrado), 226 (ya existe / límite de intentos).
+ */
+const SOFT_ERROR_STATUSES = new Set([203, 204, 226]);
+
+const DEFAULT_ERROR_MESSAGE = 'Ocurrió un error al conectar con el servidor';
+
+const extractMessage = (data: unknown): string => {
+  if (data && typeof data === 'object') {
+    const obj = data as Record<string, unknown>;
+    if (typeof obj.mensaje === 'string') return obj.mensaje;
+    if (typeof obj.error === 'string') return obj.error;
+  }
+  return DEFAULT_ERROR_MESSAGE;
+};
+
+/**
  * Realiza una petición a la API de ETECSA.
- * En caso de éxito (2xx) retorna los datos de la respuesta.
- * Si ocurre un error de red o el servidor responde con un código de error,
- * lanza una excepción `EtecsaApiError`.
+ * En caso de éxito (2xx, salvo 203/204/226) retorna los datos de la respuesta.
+ * Si ocurre un error de red o el servidor responde con error, lanza `EtecsaApiError`.
  */
 export const requestEtecsaApi = async <T = unknown>(
   context: EtecsaClientContext,
@@ -30,30 +45,25 @@ export const requestEtecsaApi = async <T = unknown>(
 ): Promise<T> => {
   await context.ensureInit();
 
+  let result: { status: number; data: unknown };
   try {
-    const response: AxiosResponse<T> = await context.axios({
-      url: context.href + relative,
-      method: config.method || 'get',
-      data: config.data && context.encryptPayload(config.data),
-    });
-
-    return response.data;
+    result = await context.send(
+      (config.method || 'get').toUpperCase(),
+      context.href + relative,
+      config.data
+        ? JSON.stringify(context.encryptPayload(config.data))
+        : undefined,
+    );
   } catch (error) {
-    const axiosError = error as AxiosError;
-    const status = axiosError.response?.status ?? 500;
-    let errorMessage = 'Ocurrió un error al conectar con el servidor';
-
-    if (
-      axiosError.response?.data &&
-      typeof axiosError.response.data === 'object'
-    ) {
-      const data = axiosError.response.data as Record<string, unknown>;
-      if (typeof data.mensaje === 'string') errorMessage = data.mensaje;
-      else if (typeof data.error === 'string') errorMessage = data.error;
-    } else if (axiosError.message) {
-      errorMessage = axiosError.message;
-    }
-
-    throw new EtecsaApiError(errorMessage, status, axiosError.response?.data);
+    throw new EtecsaApiError(
+      error instanceof Error ? error.message : DEFAULT_ERROR_MESSAGE,
+      500,
+    );
   }
+
+  const { status, data } = result;
+  if (status >= 200 && status < 300 && !SOFT_ERROR_STATUSES.has(status)) {
+    return data as T;
+  }
+  throw new EtecsaApiError(extractMessage(data), status, data);
 };
