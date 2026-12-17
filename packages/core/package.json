@@ -1,6 +1,6 @@
 {
   "name": "@rodny/etecsa-core",
-  "version": "1.0.7",
+  "version": "1.2.0",
   "description": "Unofficial ETECSA API client core",
   "keywords": [
     "etecsa",
