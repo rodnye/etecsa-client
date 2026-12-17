@@ -32,8 +32,7 @@
     }
   },
   "files": [
-    "dist",
-    "raw"
+    "dist"
   ],
   "sideEffects": false,
   "engines": {
