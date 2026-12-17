@@ -57,6 +57,10 @@ program
     '-f, --field <path>',
     'Extraer solo un campo específico (ej. balance)',
   )
+  .option(
+    '-u, --user <user>',
+    'Consultar este usuario (por defecto se utiliza el seleccionado con `etecsa use`)',
+  )
   .action(statusAction);
 
 program

@@ -1,5 +1,5 @@
 import { EtecsaClient, EtecsaApiError } from '@rodny/etecsa-core';
-import { getActiveUser, updateUserCookies } from './session.ts';
+import { getActiveUser, getUser, updateUserCookies } from './session.ts';
 import ora from 'ora';
 import chalk from 'chalk';
 
@@ -10,12 +10,23 @@ import chalk from 'chalk';
  */
 export async function withSession<T>(
   operation: (client: EtecsaClient) => Promise<T>,
+  username?: string,
 ): Promise<T> {
-  const userConfig = getActiveUser();
-  if (!userConfig) {
-    throw new Error(
-      'No hay ningún usuario activo. Ejecuta `etecsa login` primero.',
-    );
+  let userConfig;
+  if (username) {
+    userConfig = getUser(username);
+    if (!userConfig) {
+      throw new Error(
+        `El usuario ${username} no existe. Usa \`etecsa list\` para ver los guardados.`,
+      );
+    }
+  } else {
+    userConfig = getActiveUser();
+    if (!userConfig) {
+      throw new Error(
+        'No hay ningún usuario activo. Ejecuta `etecsa login` primero.',
+      );
+    }
   }
 
   const client = new EtecsaClient();

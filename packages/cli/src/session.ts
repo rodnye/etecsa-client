@@ -47,16 +47,20 @@ export function updateUserCookies(
   }
 }
 
-export function getActiveUser(): UserConfig | null {
-  const active = store.get('activeUser');
-  if (!active) return null;
-  const user = store.get('users')[active];
+export function getUser(username: string): UserConfig | null {
+  const user = store.get('users')[username];
   if (!user) return null;
 
   return {
     ...user,
     password: decrypt(user.password),
   };
+}
+
+export function getActiveUser(): UserConfig | null {
+  const active = store.get('activeUser');
+  if (!active) return null;
+  return getUser(active);
 }
 
 export function setActiveUser(username: string) {
