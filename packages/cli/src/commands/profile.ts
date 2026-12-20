@@ -17,5 +17,6 @@ export async function profileAction(options: {
     printProfile(profile);
   } catch (err: any) {
     console.error(chalk.red(`Error: ${err.message}`));
+    process.exitCode = 1;
   }
 }

@@ -18,5 +18,6 @@ export async function statusAction(options: {
     printMobileStatus(status);
   } catch (err: any) {
     console.error(chalk.red(`Error: ${err.message}`));
+    process.exitCode = 1;
   }
 }

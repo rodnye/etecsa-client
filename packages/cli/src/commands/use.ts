@@ -32,5 +32,6 @@ export async function useAction(targetUser?: string) {
     );
   } catch (err: any) {
     console.error(chalk.red(err.message));
+    process.exitCode = 1;
   }
 }

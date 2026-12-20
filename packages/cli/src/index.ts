@@ -32,10 +32,15 @@ program
 program
   .command('list')
   .description('Muestra todos los usuarios guardados')
-  .action(() => {
+  .option('--json', 'Retorna la salida en formato json (sin credenciales)')
+  .action((options: { json?: boolean }) => {
     const users = store.get('users');
     const active = store.get('activeUser');
     const usernames = Object.keys(users);
+
+    if (options.json) {
+      return console.log(JSON.stringify({ active, users: usernames }));
+    }
 
     if (usernames.length === 0) {
       console.log(chalk.yellow('No hay usuarios guardados.'));
