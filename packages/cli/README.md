@@ -54,11 +54,14 @@ etecsa list
 
 ## Comandos Principales
 
-| Comando                       | Descripción                                                                                                          |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `login [-u user] [-p pass]`   | Autentica, cachea la sesión y guarda la cuenta.                                                                      |
-| `use [user]`                  | Cambia el usuario activo. Si no se especifica, muestra un selector interactivo.                                      |
-| `list`                        | Lista todas las cuentas configuradas y marca la activa.                                                              |
-| `status [-f field] [-u user]` | Muestra estado de la línea móvil (saldo, 4G, Voz, SMS). Con `-u` consulta un usuario guardado sin cambiar el activo. |
-| `profile [-f field]`          | Muestra datos personales del perfil.                                                                                 |
-| `logout`                      | Borra la cuenta activa y sus credenciales del almacenamiento local.                                                  |
+> Para más información, consulta el `--help` de cada comando
+
+| Comando                                | Descripción                                                                                                                                                          |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `login [-u user] [-p pass] [-a alias]` | Autentica, cachea la sesión y guarda la cuenta.                                                                                                                      |
+| `use [user]`                           | Cambia el usuario activo. Si no se especifica, muestra un selector interactivo.                                                                                      |
+| `alias`                                | Crear/modificar/eliminar alias para una cuenta, si gestionas múltiples cuentas, esto te servira para identificarlas con un alias sencillo (ej: `etecsa use empresa`) |
+| `list`                                 | Lista todas las cuentas configuradas y marca la activa.                                                                                                              |
+| `status [-f field]`                    | Muestra estado de la línea móvil (saldo, 4G, Voz, SMS). Con `-u` consulta un usuario guardado sin cambiar el activo.                                                 |
+| `profile [-f field]`                   | Muestra datos personales del perfil.                                                                                                                                 |
+| `logout`                               | Borra la cuenta activa y sus credenciales del almacenamiento local.                                                                                                  |
