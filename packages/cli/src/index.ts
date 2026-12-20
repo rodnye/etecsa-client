@@ -5,7 +5,8 @@ import { loginAction } from './commands/login.ts';
 import { useAction } from './commands/use.ts';
 import { statusAction } from './commands/status.ts';
 import { profileAction } from './commands/profile.ts';
-import { store, removeUser } from './session.ts';
+import { aliasAction } from './commands/alias.ts';
+import { store, removeUser, formatUserLabel } from './session.ts';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -22,6 +23,7 @@ program
   .description('Añade un nuevo usuario y lo establece como activo')
   .option('-u, --user <user>', 'Usuario (correo o teléfono)')
   .option('-p, --pass <pass>', 'Contraseña')
+  .option('-a, --alias <alias>', 'Alias para identificar la cuenta')
   .action(loginAction);
 
 program
@@ -30,16 +32,30 @@ program
   .action(useAction);
 
 program
+  .command('alias [user] [alias]')
+  .description('Asigna, cambia o elimina el alias de una cuenta')
+  .option('-r, --remove', 'Elimina el alias de la cuenta')
+  .action(aliasAction);
+
+program
   .command('list')
   .description('Muestra todos los usuarios guardados')
-  .option('--json', 'Retorna la salida en formato json (sin credenciales)')
+  .option('--json', 'Retorna la salida en formato json')
   .action((options: { json?: boolean }) => {
     const users = store.get('users');
     const active = store.get('activeUser');
     const usernames = Object.keys(users);
 
     if (options.json) {
-      return console.log(JSON.stringify({ active, users: usernames }));
+      return console.log(
+        JSON.stringify({
+          active,
+          users: usernames.map((u) => ({
+            username: u,
+            alias: users[u]?.alias ?? null,
+          })),
+        }),
+      );
     }
 
     if (usernames.length === 0) {
@@ -50,7 +66,7 @@ program
     console.log(chalk.cyan('\nUsuarios guardados:'));
     usernames.forEach((u) => {
       const prefix = u === active ? chalk.green('➤ ') : '  ';
-      console.log(`${prefix}${u}`);
+      console.log(`${prefix}${formatUserLabel(u, users[u]?.alias)}`);
     });
     console.log();
   });

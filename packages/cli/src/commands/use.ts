@@ -1,5 +1,5 @@
 import { select } from '@inquirer/prompts';
-import { store, setActiveUser } from '../session.ts';
+import { store, setActiveUser, formatUserLabel } from '../session.ts';
 import chalk from 'chalk';
 
 export async function useAction(targetUser?: string) {
@@ -16,19 +16,31 @@ export async function useAction(targetUser?: string) {
   let selectedUser = targetUser;
 
   if (!selectedUser) {
-    selectedUser = await select({
-      message: 'Selecciona el usuario activo:',
-      choices: usernames.map((u) => ({
-        name: u === store.get('activeUser') ? `${u} (Actual)` : u,
-        value: u,
-      })),
-    });
+    const active = store.get('activeUser');
+    try {
+      selectedUser = await select({
+        message: 'Selecciona el usuario activo:',
+        choices: usernames.map((u) => {
+          const label = formatUserLabel(u, users[u]?.alias);
+          return {
+            name: u === active ? `${label} [actual]` : label,
+            value: u,
+          };
+        }),
+      });
+    } catch (err: any) {
+      if (err?.name === 'ExitPromptError') return;
+      throw err;
+    }
   }
 
   try {
-    setActiveUser(selectedUser!);
+    const key = setActiveUser(selectedUser!);
+    const alias = store.get('users')[key]?.alias;
     console.log(
-      chalk.green(`Usuario activo cambiado a: ${chalk.bold(selectedUser)}`),
+      chalk.green(
+        `Usuario activo cambiado a: ${chalk.bold(formatUserLabel(key, alias))}`,
+      ),
     );
   } catch (err: any) {
     console.error(chalk.red(err.message));
