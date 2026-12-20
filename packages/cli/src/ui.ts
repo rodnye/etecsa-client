@@ -4,27 +4,45 @@ import type { GetServiceStatusResponse, ProfileData } from '@rodny/etecsa-core';
 
 export function printMobileStatus(status: GetServiceStatusResponse) {
   const table = new Table({
-    head: [chalk.cyan('Concepto'), chalk.cyan('Detalle')],
-    colWidths: [25, 45],
+    head: [chalk.cyan('Concepto'), chalk.cyan('Detalle'), chalk.cyan('Expira')],
+    colWidths: [22, 32, 18],
     style: { head: [], border: [] },
   });
 
   const formatData = (val: string | undefined) =>
     val && val !== '0' ? val : chalk.gray('N/A');
 
+  const formatDate = (val: string | undefined) =>
+    val && val.trim() !== '' ? val : chalk.gray('N/A');
+
+  // "0.0 CUP , hasta el 09-01-2027." -> "0.0 CUP"
+  const formatAmount = (val: string | undefined) => {
+    const amount = val?.split(',')[0]?.trim();
+    return amount ? amount : chalk.gray('N/A');
+  };
+
   if (status.tipolinea === 'prepago')
     table.push(
-      ['Número', chalk.bold(status.numero)],
-      ['Tipo de Línea', status.tipolinea.toUpperCase()],
-      ['Saldo', chalk.green(status.balance)],
+      ['Número', chalk.bold(status.numero), ''],
+      ['Tipo de Línea', status.tipolinea.toUpperCase(), ''],
+      ['Saldo', chalk.green(status.balance), formatDate(status.fexpiracion)],
+      [
+        'Límite Recarga',
+        chalk.red(formatAmount(status.montoPermitidoRecarga)),
+        formatDate(status.fechaPermitidaRecarga?.replaceAll('-', '/')),
+      ],
       [
         'Datos',
         formatData(status.datos || status.datosLTE || status.paquete4g),
+        formatDate(status.fdatosinter),
       ],
-      ['Datos Nacionales', formatData(status.bonoDatosNacionales)],
-      ['Voz', formatData(status.voz)],
-      ['SMS', formatData(status.sms)],
-      ['Expira', status.fexpiracion || chalk.gray('N/A')],
+      [
+        'Datos Nacionales',
+        formatData(status.bonoDatosNacionales),
+        formatDate(status.fdatosnac),
+      ],
+      ['Voz', formatData(status.voz), formatDate(status.fvoz)],
+      ['SMS', formatData(status.sms), formatDate(status.fsms)],
     );
   else {
     // TODO: terminar los demás tipos de linea
