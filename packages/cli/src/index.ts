@@ -57,6 +57,7 @@ program
     '-f, --field <path>',
     'Extraer solo un campo específico (ej. balance)',
   )
+  .option('--json', 'Retorna la salida original en formato json')
   .option(
     '-u, --user <user>',
     'Consultar este usuario (por defecto se utiliza el seleccionado con `etecsa use`)',
@@ -69,6 +70,11 @@ program
   .option(
     '-f, --field <path>',
     'Extraer solo un campo específico (ej. usuario.email)',
+  )
+  .option('--json', 'Retorna la salida original en formato json')
+  .option(
+    '-u, --user <user>',
+    'Consultar este usuario (por defecto se utiliza el seleccionado con `etecsa use`)',
   )
   .action(profileAction);
 
